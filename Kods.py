@@ -71,12 +71,19 @@ def improve_contrast(img, *, norm, cluster=5, blur=9, iter=10):
 	return img
 
 
-def mse(orig, modif):
-	return np.mean(np.square(orig - modif))
+def rmse(orig, modif):
+	a = np.float32(orig) / 255
+	b = np.float32(modif) / 255
+
+	return np.sqrt(np.mean(np.square(a - b)))
 
 def ssim(orig, modif):
-	scores, _ = cv2.quality.QualitySSIM.compute(orig, modif)
-	return sum(scores) / len(scores)
+	ssim = cv2.quality.QualitySSIM.create(orig)
+
+	scores = ssim.compute(modif)
+	channels = orig.shape[2]
+
+	return np.mean(scores[:channels])
 
 
 A = read('Bildes/Darbs.jpg')
