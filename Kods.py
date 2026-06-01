@@ -12,8 +12,13 @@ def read(path):
 	cv2.cvtColor(img, cv2.COLOR_BGR2RGB, dst=img)
 	return img
 
-def plot(img, title, *, save=os.getenv('SCRIPT_SAVE_IMG') is not None, show=False):
+def plot(img, title, *, ref=None, save=os.getenv('SCRIPT_SAVE_IMG') is not None, show=False):
 	if save:
+		if ref is not None:
+			print(title)
+			print(f'RMSE: {rmse(img, ref):.2f}')
+			print(f'SSIM: {ssim(img, ref):.2f}\n')
+
 		cv2.cvtColor(img, cv2.COLOR_RGB2BGR, dst=img)
 		cv2.imwrite(f'Figūras/{title}.jpg', img)
 		return
@@ -23,6 +28,9 @@ def plot(img, title, *, save=os.getenv('SCRIPT_SAVE_IMG') is not None, show=Fals
 
 	plt.title(title)
 	plt.axis(False)
+
+	if ref is not None:
+		plt.figtext(0.025, 0.025, f'RMSE: {rmse(img, ref):.2f}, SSIM: {ssim(img, ref):.2f}')
 
 	if show:
 		plt.show()
@@ -87,8 +95,57 @@ def ssim(orig, modif):
 
 
 A = read('Bildes/Darbs.jpg')
-plot(A, 'Darbs', save=False)
+plot(A, 'Darbs', ref=A, save=False)
 
-A = gaussian_noise(A, mean=0, std=25)
-plot(A, 'Darbs - Troksnis', show=True)
+B = improve_contrast(A.copy(), norm=2)
+plot(B, 'Darbs - Klasterētā logaritmiskā korekcija', ref=A)
+
+B = gaussian_noise(A.copy(), mean=0, std=32)
+plot(B, 'Darbs - Trokšņains', ref=A)
+
+C = improve_contrast(B.copy(), norm=2)
+plot(C, 'Darbs - Trokšņains - Klasterētā logaritmiskā korekcija - ref=A', ref=A, save=False)
+plot(C, 'Darbs - Trokšņains - Klasterētā logaritmiskā korekcija - ref=B', ref=B, show=True)
+
+
+A = read('Bildes/Kaķis.jpg')
+plot(A, 'Kaķis', ref=A, save=False)
+
+B = improve_contrast(A.copy(), norm=2)
+plot(B, 'Kaķis - Klasterētā logaritmiskā korekcija', ref=A)
+
+B = gaussian_noise(A.copy(), mean=0, std=32)
+plot(B, 'Kaķis - Trokšņains', ref=A)
+
+C = improve_contrast(B.copy(), norm=2)
+plot(C, 'Kaķis - Trokšņains - Klasterētā logaritmiskā korekcija - ref=A', ref=A, save=False)
+plot(C, 'Kaķis - Trokšņains - Klasterētā logaritmiskā korekcija - ref=B', ref=B, show=True)
+
+
+A = read('Bildes/Vilciens.jpg')
+plot(A, 'Vilciens', ref=A, save=False)
+
+B = improve_contrast(A.copy(), norm=2.5)
+plot(B, 'Vilciens - Klasterētā logaritmiskā korekcija', ref=A)
+
+B = gaussian_noise(A.copy(), mean=0, std=32)
+plot(B, 'Vilciens - Trokšņains', ref=A)
+
+C = improve_contrast(B.copy(), norm=2.5)
+plot(C, 'Vilciens - Trokšņains - Klasterētā logaritmiskā korekcija - ref=A', ref=A, save=False)
+plot(C, 'Vilciens - Trokšņains - Klasterētā logaritmiskā korekcija - ref=B', ref=B, show=True)
+
+
+A = read('Bildes/Vīrietis.jpg')
+plot(A, 'Vīrietis', ref=A, save=False)
+
+B = improve_contrast(A.copy(), norm=2)
+plot(B, 'Vīrietis - Klasterētā logaritmiskā korekcija', ref=A)
+
+B = gaussian_noise(A.copy(), mean=0, std=32)
+plot(B, 'Vīrietis - Trokšņains', ref=A)
+
+C = improve_contrast(B.copy(), norm=2)
+plot(C, 'Vīrietis - Trokšņains - Klasterētā logaritmiskā korekcija - ref=A', ref=A, save=False)
+plot(C, 'Vīrietis - Trokšņains - Klasterētā logaritmiskā korekcija - ref=B', ref=B, show=True)
 
