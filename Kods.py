@@ -28,20 +28,6 @@ def plot(img, title, *, save=os.getenv('SCRIPT_SAVE_IMG') is not None, show=Fals
 		plt.show()
 
 
-def salt_pepper_noise(img, *, salt, pepper):
-	pixel_count = img.shape[0] * img.shape[1]
-
-	salt_count  = math.ceil(salt * pixel_count)
-	salt_coords = [np.random.randint(0, i - 1, salt_count) for i in img.shape[:2]]
-
-	pepper_count  = math.ceil(pepper * pixel_count)
-	pepper_coords = [np.random.randint(0, i - 1, pepper_count) for i in img.shape[:2]]
-
-	img[salt_coords[0],   salt_coords[1]]   = 255
-	img[pepper_coords[0], pepper_coords[1]] = 0
-
-	return img
-
 def gaussian_noise(img, *, mean, std):
 	noise = np.random.normal(mean, std, img.shape)
 
@@ -91,4 +77,11 @@ def mse(orig, modif):
 def ssim(orig, modif):
 	scores, _ = cv2.quality.QualitySSIM.compute(orig, modif)
 	return sum(scores) / len(scores)
+
+
+A = read('Bildes/Darbs.jpg')
+plot(A, 'Darbs', save=False)
+
+A = gaussian_noise(A, mean=0, std=25)
+plot(A, 'Darbs - Troksnis', show=True)
 
